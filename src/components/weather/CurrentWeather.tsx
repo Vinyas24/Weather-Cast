@@ -1,5 +1,6 @@
 import { LocationData, CurrentData, ForecastDayData, iconUrl } from "@/lib/weather-api";
 import { MapPin, Droplets } from "lucide-react";
+import { useUnits } from "@/hooks/use-units";
 
 interface Props {
   location: LocationData;
@@ -8,6 +9,7 @@ interface Props {
 }
 
 const CurrentWeather = ({ location, current, today }: Props) => {
+  const { units } = useUnits();
   const localDate = new Date(location.localtime);
   const dateStr = localDate.toLocaleDateString("en-US", {
     weekday: "long", month: "long", day: "numeric",
@@ -15,6 +17,11 @@ const CurrentWeather = ({ location, current, today }: Props) => {
   const timeStr = localDate.toLocaleTimeString("en-US", {
     hour: "2-digit", minute: "2-digit",
   });
+
+  const temp = units.temp === "C" ? current.temp_c : current.temp_f;
+  const feelsLike = units.temp === "C" ? current.feelslike_c : current.feelslike_f;
+  const maxTemp = units.temp === "C" ? today.day.maxtemp_c : today.day.maxtemp_f;
+  const minTemp = units.temp === "C" ? today.day.mintemp_c : today.day.mintemp_f;
 
   return (
     <div className="glass-strong p-6 md:p-8 fade-in">
@@ -27,12 +34,12 @@ const CurrentWeather = ({ location, current, today }: Props) => {
           <p className="text-sm text-muted-foreground">{dateStr} · {timeStr}</p>
           <div className="flex items-end gap-2 mt-2">
             <span className="text-7xl md:text-8xl font-bold text-foreground leading-none tracking-tighter">
-              {Math.round(current.temp_c)}°
+              {Math.round(temp)}°
             </span>
-            <span className="text-lg text-muted-foreground mb-3">C</span>
+            <span className="text-lg text-muted-foreground mb-3">{units.temp}</span>
           </div>
           <p className="text-base text-muted-foreground">
-            Feels like {Math.round(current.feelslike_c)}° · H:{Math.round(today.day.maxtemp_c)}° L:{Math.round(today.day.mintemp_c)}°
+            Feels like {Math.round(feelsLike)}° · H:{Math.round(maxTemp)}° L:{Math.round(minTemp)}°
           </p>
         </div>
         <div className="flex flex-col items-center gap-1">

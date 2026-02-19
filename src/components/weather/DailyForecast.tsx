@@ -1,11 +1,13 @@
 import { ForecastDayData, iconUrl } from "@/lib/weather-api";
 import { Droplets } from "lucide-react";
+import { useUnits } from "@/hooks/use-units";
 
 interface Props {
   days: ForecastDayData[];
 }
 
 const DailyForecast = ({ days }: Props) => {
+  const { units } = useUnits();
   return (
     <div className="glass p-5 mt-4 fade-in fade-in-delay-4">
       <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">
@@ -15,6 +17,10 @@ const DailyForecast = ({ days }: Props) => {
         {days.map((day, i) => {
           const d = new Date(day.date + "T00:00:00");
           const label = i === 0 ? "Today" : d.toLocaleDateString("en-US", { weekday: "short" });
+
+          const maxTemp = units.temp === "C" ? day.day.maxtemp_c : day.day.maxtemp_f;
+          const minTemp = units.temp === "C" ? day.day.mintemp_c : day.day.mintemp_f;
+
           return (
             <div key={day.date} className="flex items-center gap-4">
               <span className="text-sm font-medium text-foreground w-14">{label}</span>
@@ -29,7 +35,7 @@ const DailyForecast = ({ days }: Props) => {
                 </div>
               )}
               <div className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground">{Math.round(day.day.mintemp_c)}°</span>
+                <span className="text-muted-foreground">{Math.round(minTemp)}°</span>
                 <div className="w-20 h-1.5 rounded-full bg-foreground/10 relative overflow-hidden">
                   <div
                     className="absolute inset-y-0 left-0 rounded-full"
@@ -39,7 +45,7 @@ const DailyForecast = ({ days }: Props) => {
                     }}
                   />
                 </div>
-                <span className="text-foreground font-medium">{Math.round(day.day.maxtemp_c)}°</span>
+                <span className="text-foreground font-medium">{Math.round(maxTemp)}°</span>
               </div>
             </div>
           );
